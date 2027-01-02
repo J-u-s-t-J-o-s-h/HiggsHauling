@@ -8,10 +8,17 @@
  * - framer-motion deferred to non-critical sections
  */
 
+import type { Metadata } from 'next'
+import { home, publicRobots } from '@/lib/searchUrls'
 import dynamic from 'next/dynamic'
 import NavigationOptimized from '@/components/NavigationOptimized'
 import HeroOptimized from '@/components/HeroOptimized'
-import { FaqPageJsonLd, ReviewsJsonLd } from '@/components/StructuredData'
+import { LocalBusinessJsonLd, FaqPageJsonLd, ReviewsJsonLd } from '@/components/StructuredData'
+
+export const metadata: Metadata = {
+  alternates: { canonical: home },
+  robots: publicRobots,
+}
 
 // Lazy load below-the-fold components to reduce initial JS bundle
 // These use framer-motion but are loaded after initial paint
@@ -47,6 +54,7 @@ export default function Home() {
   return (
     <main className="min-h-screen">
       {/* Structured data for SEO */}
+      <LocalBusinessJsonLd />
       <FaqPageJsonLd />
       <ReviewsJsonLd />
       

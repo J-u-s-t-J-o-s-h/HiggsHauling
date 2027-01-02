@@ -1,3 +1,5 @@
+import { areaUrl, businessId, home, origin } from '@/lib/searchUrls'
+import { serviceAreas, type ServiceArea } from '@/lib/serviceAreasData'
 import { faqData } from '@/lib/faqData'
 import { reviewsData } from '@/lib/reviewsData'
 
@@ -5,7 +7,7 @@ import { reviewsData } from '@/lib/reviewsData'
  * Structured Data Components for SEO
  * 
  * These components inject JSON-LD schema markup for search engines.
- * - LocalBusinessJsonLd: Business identity (used on all pages via layout)
+ * - LocalBusinessJsonLd: Business identity (used on indexable pages)
  * - FaqPageJsonLd: FAQ schema (used on home page only)
  * - ReviewsJsonLd: Review schema (used on home page only)
  * 
@@ -13,6 +15,33 @@ import { reviewsData } from '@/lib/reviewsData'
  * To update FAQ content, edit lib/faqData.ts.
  * To update reviews, edit lib/reviewsData.ts.
  */
+
+function serialize(value: object) {
+  return JSON.stringify(value).replace(/</g, '\\u003c')
+}
+
+function city(area: ServiceArea) {
+  return {
+    '@type': 'City',
+    name: area.name.replace(/, OK$/, ''),
+    containedInPlace: { '@type': 'State', name: 'Oklahoma' },
+  }
+}
+
+export function AreaServiceJsonLd({ area }: { area: ServiceArea }) {
+  const url = areaUrl(area.slug)
+  const service = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': url + '#service',
+    url,
+    name: `Dumpster Rentals in ${area.name}`,
+    serviceType: 'Roll-off dumpster rental',
+    areaServed: city(area),
+    provider: { '@id': businessId },
+  }
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize(service) }} />
+}
 
 /**
  * LocalBusiness Schema - Helps search engines understand the business
@@ -24,28 +53,20 @@ export function LocalBusinessJsonLd() {
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
+    '@id': businessId,
     name: 'Higgs Hauling',
-    url: 'https://www.higgshauling.com/',
+    url: home,
     telephone: '+1-580-284-4717',
     email: 'higgshauling2024@gmail.com',
     description: 'Veteran-owned roll-off dumpster rental company serving Lawton, Oklahoma and surrounding areas. Fast delivery, on-time service, and military-class professionalism.',
-    image: 'https://www.higgshauling.com/logo.png',
+    image: origin + '/logo.png',
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Lawton',
       addressRegion: 'OK',
       addressCountry: 'US'
     },
-    areaServed: [
-      { '@type': 'City', name: 'Lawton', addressRegion: 'OK' },
-      { '@type': 'City', name: 'Cache', addressRegion: 'OK' },
-      { '@type': 'City', name: 'Medicine Park', addressRegion: 'OK' },
-      { '@type': 'City', name: 'Fletcher', addressRegion: 'OK' },
-      { '@type': 'City', name: 'Snyder', addressRegion: 'OK' },
-      { '@type': 'City', name: 'Chattanooga', addressRegion: 'OK' },
-      { '@type': 'City', name: 'Walters', addressRegion: 'OK' },
-      { '@type': 'City', name: 'Elgin', addressRegion: 'OK' }
-    ],
+    areaServed: serviceAreas.map(city),
     priceRange: '$$',
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
@@ -58,7 +79,7 @@ export function LocalBusinessJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+      dangerouslySetInnerHTML={{ __html: serialize(localBusinessSchema) }}
     />
   )
 }
@@ -87,7 +108,7 @@ export function FaqPageJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageSchema) }}
+      dangerouslySetInnerHTML={{ __html: serialize(faqPageSchema) }}
     />
   )
 }
@@ -117,6 +138,7 @@ export function ReviewsJsonLd() {
   const reviewSchema: any = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
+    '@id': businessId,
     name: 'Higgs Hauling',
     review: reviewsData.map((review) => ({
       '@type': 'Review',
@@ -149,7 +171,7 @@ export function ReviewsJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewSchema) }}
+      dangerouslySetInnerHTML={{ __html: serialize(reviewSchema) }}
     />
   )
 }

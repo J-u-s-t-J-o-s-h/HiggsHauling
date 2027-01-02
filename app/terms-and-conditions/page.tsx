@@ -1,3 +1,5 @@
+import { terms } from '@/lib/searchUrls'
+import { LocalBusinessJsonLd } from '@/components/StructuredData'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
@@ -9,13 +11,13 @@ export const metadata: Metadata = {
   description:
     'Dumpster rental terms and conditions for Higgs Hauling LLC, including rental periods, fees, cancellations, weight limits, and customer responsibilities in Lawton, OK.',
   alternates: {
-    canonical: '/terms-and-conditions',
+    canonical: terms,
   },
   openGraph: {
     title: 'Dumpster Rental Terms and Conditions | Higgs Hauling',
     description:
       'Read the dumpster rental terms and conditions for Higgs Hauling LLC before booking.',
-    url: '/terms-and-conditions',
+    url: terms,
     type: 'website',
     siteName: 'Higgs Hauling',
   },
@@ -45,6 +47,7 @@ function Section({
 export default function TermsAndConditionsPage() {
   return (
     <main className="min-h-screen">
+      <LocalBusinessJsonLd />
       <NavigationOptimized />
 
       <article className="section-padding bg-matte-black relative overflow-hidden pt-32 md:pt-36">

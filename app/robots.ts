@@ -1,3 +1,4 @@
+import { origin } from '@/lib/searchUrls'
 import { MetadataRoute } from 'next'
 
 /**
@@ -16,6 +17,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://www.higgshauling.com/sitemap.xml',
+    sitemap: origin + '/sitemap.xml',
   }
 }

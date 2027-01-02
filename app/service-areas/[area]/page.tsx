@@ -1,6 +1,9 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { areaUrl, publicRobots } from '@/lib/searchUrls'
+import { LocalBusinessJsonLd, AreaServiceJsonLd } from '@/components/StructuredData'
 import { getAreaBySlug, getAllAreaSlugs } from '@/lib/serviceAreasData'
-import ServiceAreaContent, { ServiceAreaNotFound } from './ServiceAreaContent'
+import ServiceAreaContent from './ServiceAreaContent'
 
 /**
  * Dynamic Metadata for Service Area Pages
@@ -14,18 +17,23 @@ interface PageProps {
   params: Promise<{ area: string }>
 }
 
+export const dynamicParams = false
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { area: areaSlug } = await params
   const area = getAreaBySlug(areaSlug)
 
   if (!area) {
     return {
+      robots: { index: false, follow: false },
+      alternates: { canonical: null },
+      openGraph: null,
       title: 'Service Area Not Found | Higgs Hauling',
       description: 'The requested service area could not be found.',
     }
   }
 
-  const pageUrl = `/service-areas/${areaSlug}`
+  const pageUrl = areaUrl(area.slug)
   const fullDescription = `${area.description} Veteran-owned roll-off dumpster rental service serving ${area.name} and Southwest Oklahoma. Fast delivery, flexible scheduling.`
 
   return {
@@ -39,7 +47,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       'Southwest Oklahoma dumpster',
       'veteran owned dumpster rental',
     ],
-    // Canonical URL for this specific area page (metadataBase makes it absolute)
+    robots: publicRobots,
     alternates: {
       canonical: pageUrl,
     },
@@ -80,8 +88,14 @@ export default async function ServiceAreaPage({ params }: PageProps) {
   const area = getAreaBySlug(areaSlug)
 
   if (!area) {
-    return <ServiceAreaNotFound />
+    notFound()
   }
 
-  return <ServiceAreaContent area={area} areaSlug={areaSlug} />
+  return (
+    <>
+      <LocalBusinessJsonLd />
+      <AreaServiceJsonLd area={area} />
+      <ServiceAreaContent area={area} areaSlug={areaSlug} />
+    </>
+  )
 }

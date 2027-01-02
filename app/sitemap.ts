@@ -1,4 +1,5 @@
-import { MetadataRoute } from 'next'
+import { areaUrl, home, terms } from '@/lib/searchUrls'
+import type { MetadataRoute } from 'next'
 import { getAllAreaSlugs } from '@/lib/serviceAreasData'
 
 /**
@@ -13,15 +14,13 @@ import { getAllAreaSlugs } from '@/lib/serviceAreasData'
  * Service area pages are generated dynamically from lib/serviceAreasData.ts.
  */
 
-const BASE_URL = 'https://www.higgshauling.com'
-
 export default function sitemap(): MetadataRoute.Sitemap {
   // Get all service area slugs dynamically from shared data
   const areaSlugs = getAllAreaSlugs()
 
   // Generate service area page entries
   const serviceAreaPages: MetadataRoute.Sitemap = areaSlugs.map((slug) => ({
-    url: `${BASE_URL}/service-areas/${slug}`,
+    url: areaUrl(slug),
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.8,
@@ -31,13 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     // Home page - highest priority
     {
-      url: `${BASE_URL}/`,
+      url: home,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
-      url: `${BASE_URL}/terms-and-conditions`,
+      url: terms,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 0.4,

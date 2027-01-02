@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Inter, Bebas_Neue } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { LocalBusinessJsonLd } from '@/components/StructuredData'
+import { origin, home } from '@/lib/searchUrls'
 import Script from 'next/script'
 import './globals.css'
 
@@ -27,8 +27,8 @@ const bebasNeue = Bebas_Neue({
  * 
  * To update site-wide title/description patterns, edit this file.
  * For page-specific metadata, see:
- * - Home page: inherits from this layout
- * - Service area pages: app/service-areas/[area]/metadata.ts
+ * - Home page: app/page.tsx
+ * - Service area pages: app/service-areas/[area]/page.tsx
  */
 export const metadata: Metadata = {
   title: 'Higgs Hauling | Roll-Off Dumpster Rentals | Lawton OK',
@@ -49,12 +49,12 @@ export const metadata: Metadata = {
   creator: 'Higgs Hauling',
   publisher: 'Higgs Hauling',
   // Updated to match live site URL with www
-  metadataBase: new URL('https://www.higgshauling.com'),
+  metadataBase: new URL(origin),
 
   openGraph: {
     title: 'Higgs Hauling | Roll-Off Dumpster Rentals',
     description: 'Veteran-owned dumpster rental service in Lawton, OK. On time. Every time.',
-    url: 'https://www.higgshauling.com',
+    url: home,
     siteName: 'Higgs Hauling',
     locale: 'en_US',
     type: 'website',
@@ -73,17 +73,6 @@ export const metadata: Metadata = {
     description: 'Veteran-owned dumpster rental service in Lawton, OK. On time. Every time.',
     images: ['/logo.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
 }
 
 export default function RootLayout({
@@ -100,10 +89,6 @@ export default function RootLayout({
         <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        {/* Explicit Canonical URL to enforce trailing slash */}
-        <link rel="canonical" href="https://www.higgshauling.com/" />
-        {/* LocalBusiness structured data for search engines - update in components/StructuredData.tsx */}
-        <LocalBusinessJsonLd />
       </head>
       <body className={inter.className}>
         {children}
