@@ -28,6 +28,12 @@ export default function ContactForm() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-100px' })
 
+  // Bound pickers so typed fallbacks cannot accept absurd years (e.g. 20261).
+  // Recreated each render; DatePicker only needs a stable day floor/ceiling.
+  const minSelectableDate = new Date()
+  const maxSelectableDate = new Date()
+  maxSelectableDate.setFullYear(maxSelectableDate.getFullYear() + 2)
+
   const {
     register,
     handleSubmit,
@@ -269,13 +275,18 @@ export default function ContactForm() {
                     <DatePicker
                       selected={value}
                       onChange={onChange}
-                      minDate={new Date()}
+                      // strictParsing avoids react-datepicker's new Date(value) fallback,
+                      // which treats YYYY-MM-DD as UTC midnight and shifts the day back in US timezones.
+                      strictParsing
+                      dateFormat="MM/dd/yyyy"
+                      minDate={minSelectableDate}
+                      maxDate={maxSelectableDate}
                       placeholderText="Select delivery date"
                       className="w-full px-4 py-3 bg-matte-black border border-gold/30 rounded-sm text-white 
                                focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 transition-all"
                       calendarClassName="bg-matte-black border border-gold/30"
                       dayClassName={(date) => 
-                        date < new Date() 
+                        date < minSelectableDate 
                           ? "text-gray-500 cursor-not-allowed" 
                           : "text-white hover:bg-gold hover:text-matte-black"
                       }
@@ -298,13 +309,16 @@ export default function ContactForm() {
                     <DatePicker
                       selected={value}
                       onChange={onChange}
-                      minDate={new Date()}
+                      strictParsing
+                      dateFormat="MM/dd/yyyy"
+                      minDate={minSelectableDate}
+                      maxDate={maxSelectableDate}
                       placeholderText="Select pickup date (optional)"
                       className="w-full px-4 py-3 bg-matte-black border border-gold/30 rounded-sm text-white 
                                focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 transition-all"
                       calendarClassName="bg-matte-black border border-gold/30"
                       dayClassName={(date) => 
-                        date < new Date() 
+                        date < minSelectableDate 
                           ? "text-gray-500 cursor-not-allowed" 
                           : "text-white hover:bg-gold hover:text-matte-black"
                       }
